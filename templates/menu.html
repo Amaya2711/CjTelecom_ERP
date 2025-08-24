@@ -3,29 +3,337 @@
 <head>
     <meta charset="UTF-8">
     <title>Menú Principal ERP</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <style>
-        body { font-family: Arial, sans-serif; background: #f4f4f4; }
-        .menu-container { width: 400px; margin: 60px auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px #ccc; }
-        .menu-container h2 { text-align: center; }
-        .menu-container .btn { width: 100%; padding: 12px; margin: 8px 0; background: #007bff; color: #fff; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; }
-        .menu-container .logout { background: #b00; }
+        body {
+            background: #f7f6fb;
+            min-height: 100vh;
+            font-family: 'Montserrat', Arial, sans-serif;
+        }
+        .odoo-header {
+            background: #fff;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 18px 0 14px 0;
+            margin-bottom: 32px;
+            box-shadow: 0 2px 8px 0 rgba(160, 120, 255, 0.04);
+        }
+        .odoo-header .logo {
+            height: 38px;
+            margin-right: 12px;
+        }
+        .odoo-header .brand {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #875a7b;
+            letter-spacing: 1px;
+        }
+        .dashboard-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 38px 36px 30px 36px;
+            border-radius: 18px;
+            box-shadow: 0 8px 32px 0 rgba(160, 120, 255, 0.10);
+            border: 1px solid #e0e0e0;
+        }
+        .menu-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+        .menu-header h2 {
+            margin: 0;
+            font-size: 1.3rem;
+            color: #875a7b;
+            font-weight: 600;
+        }
+        .card-menu {
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            box-shadow: none;
+            transition: box-shadow 0.2s, transform 0.2s, outline 0.2s;
+            text-align: center;
+            background: #fff;
+            margin-bottom: 12px;
+            outline: none;
+            min-width: 120px;
+            max-width: 180px;
+            padding: 6px 0 6px 0;
+        }
+        .card-menu:focus {
+            box-shadow: 0 0 0 3px #a084ee;
+            outline: 2px solid #a084ee;
+            outline-offset: 2px;
+            background: #e9e4fa;
+        }
+        }
+        .card-menu.disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        .card-menu .card-img-top {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+            margin: 10px auto 6px auto;
+            color: #a084ee;
+        }
+        .card-menu .card-title {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #875a7b;
+            margin: 0;
+        }
+        .card-menu .card-text {
+            font-size: 0.92rem;
+            color: #7a7a7a;
+        }
+        .btn-logout {
+            background: #fff0f3;
+            color: #b00;
+            border: 1px solid #f3c2d3;
+            font-weight: 500;
+            border-radius: 8px;
+            margin-top: 18px;
+            width: 100%;
+            padding: 12px;
+            transition: background 0.2s, color 0.2s;
+        }
+        .btn-logout:hover {
+            background: #f3c2d3;
+            color: #fff;
+        }
     </style>
 </head>
 <body>
-    <div class="menu-container">
-        <h2>Bienvenido, {{ user }}</h2>
-        <form>
-            <button class="btn" type="button" disabled>Operaciones</button>
-            <button class="btn" type="button" disabled>Pagos</button>
-            <button class="btn" type="button" disabled>Logística</button>
-            <button class="btn" type="button" disabled>Administración</button>
-            <button class="btn" type="button" disabled>Mantenimiento</button>
-            <button class="btn" type="button" disabled>Planta</button>
-            <button class="btn" type="button">Legal</button>
-        </form>
+    <header class="odoo-header d-flex align-items-center justify-content-center">
+        <img src="{{ url_for('static', filename='Logo.PNG') }}" alt="Logo" class="logo">
+        <span class="brand">CJTelecom ERP</span>
+    </header>
+    <div class="dashboard-container shadow">
+        <div class="menu-header">
+            <h2>Bienvenido, {{ user }}</h2>
+        </div>
+        <div class="row row-cols-1 row-cols-md-4 g-4 justify-content-center mb-2" id="menu-row" style="margin-bottom: 24px;">
+            <div class="col d-flex justify-content-center">
+                <div class="card card-menu" tabindex="0" id="btn-operaciones">
+                    <i class="bi bi-gear card-img-top"></i>
+                    <div class="card-body">
+                        <h5 class="card-title">Operaciones</h5>
+                        <p class="card-text">Gestión de operaciones y procesos internos.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col d-flex justify-content-center">
+                <div class="card card-menu" tabindex="0" id="btn-pagos">
+                    <i class="bi bi-credit-card card-img-top"></i>
+                    <div class="card-body">
+                        <h5 class="card-title">Pagos</h5>
+                        <p class="card-text">Administración de pagos y facturación.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col d-flex justify-content-center">
+                <div class="card card-menu" tabindex="0" id="btn-logistica">
+                    <i class="bi bi-truck card-img-top"></i>
+                    <div class="card-body">
+                        <h5 class="card-title">Logística</h5>
+                        <p class="card-text">Control de logística y distribución.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col d-flex justify-content-center">
+                <div class="card card-menu" tabindex="0" id="btn-administracion">
+                    <i class="bi bi-people card-img-top"></i>
+                    <div class="card-body">
+                        <h5 class="card-title">Administración</h5>
+                        <p class="card-text">Recursos humanos y administración general.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col d-flex justify-content-center">
+                <div class="card card-menu" tabindex="0" id="btn-mantenimiento">
+                    <i class="bi bi-tools card-img-top"></i>
+                    <div class="card-body">
+                        <h5 class="card-title">Mantenimiento</h5>
+                        <p class="card-text">Gestión de mantenimiento y soporte.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col d-flex justify-content-center">
+                <div class="card card-menu" tabindex="0" id="btn-planta">
+                    <i class="bi bi-building card-img-top"></i>
+                    <div class="card-body">
+                        <h5 class="card-title">Planta</h5>
+                        <p class="card-text">Supervisión de planta y operaciones técnicas.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col d-flex justify-content-center">
+                <div class="card card-menu" tabindex="0" id="btn-legal">
+                    <i class="bi bi-journal-text card-img-top"></i>
+                    <div class="card-body">
+                        <h5 class="card-title">Legal</h5>
+                        <p class="card-text">Gestión de documentos y procesos legales.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <!-- Submenús para cada botón principal, ocupando todo el ancho -->
+    <div id="submenu-operaciones" class="container-fluid px-0" style="display:none; margin-top:10px; visibility:hidden;">
+        <div class="row justify-content-center">
+            <div class="col-auto"><div class="card card-menu" tabindex="0"><div class="card-body"><h5 class="card-title">Capitalización</h5></div></div></div>
+            <div class="col-auto"><div class="card card-menu" tabindex="0"><div class="card-body"><h5 class="card-title">Operaciones</h5></div></div></div>
+            <div class="col-auto"><div class="card card-menu" tabindex="0"><div class="card-body"><h5 class="card-title">Asignaciones</h5></div></div></div>
+        </div>
+    </div>
+    <div id="submenu-pagos" class="container-fluid px-0" style="display:none; margin-top:10px; visibility:hidden;">
+        <div class="row justify-content-center">
+            <div class="col-auto"><div class="card card-menu" tabindex="0"><div class="card-body"><h5 class="card-title">Depósito</h5></div></div></div>
+            <div class="col-auto"><div class="card card-menu" tabindex="0"><div class="card-body"><h5 class="card-title">Aprobar</h5></div></div></div>
+            <div class="col-auto"><div class="card card-menu" tabindex="0"><div class="card-body"><h5 class="card-title">Orden Compra</h5></div></div></div>
+            <div class="col-auto"><div class="card card-menu" tabindex="0"><div class="card-body"><h5 class="card-title">Pagos</h5></div></div></div>
+        </div>
+    </div>
+    <div id="submenu-logistica" class="container-fluid px-0" style="display:none; margin-top:10px; visibility:hidden;">
+        <div class="row justify-content-center">
+            <div class="col-auto"><div class="card card-menu" tabindex="0"><div class="card-body"><h5 class="card-title">Cruce series</h5></div></div></div>
+            <div class="col-auto"><div class="card card-menu" tabindex="0"><div class="card-body"><h5 class="card-title">Logística</h5></div></div></div>
+        </div>
+    </div>
+    <div id="submenu-administracion" class="container-fluid px-0" style="display:none; margin-top:10px; visibility:hidden;">
+        <div class="row justify-content-center">
+            <div class="col-auto"><div class="card card-menu" tabindex="0"><div class="card-body"><h5 class="card-title">Asistencia</h5></div></div></div>
+            <div class="col-auto"><div class="card card-menu" tabindex="0"><div class="card-body"><h5 class="card-title">Vacaciones</h5></div></div></div>
+            <div class="col-auto"><div class="card card-menu" tabindex="0"><div class="card-body"><h5 class="card-title">Solicitud Administración</h5></div></div></div>
+            <div class="col-auto"><div class="card card-menu" tabindex="0"><div class="card-body"><h5 class="card-title">Marcación</h5></div></div></div>
+        </div>
+    </div>
+    <div id="submenu-mantenimiento" class="container-fluid px-0" style="display:none; margin-top:10px; visibility:hidden;">
+        <div class="row justify-content-center">
+            <div class="col-auto"><div class="card card-menu" tabindex="0"><div class="card-body"><h5 class="card-title">Consulta</h5></div></div></div>
+            <div class="col-auto"><div class="card card-menu" tabindex="0"><div class="card-body"><h5 class="card-title">Migrar</h5></div></div></div>
+            <div class="col-auto"><div class="card card-menu" tabindex="0"><div class="card-body"><h5 class="card-title">Mantenimiento</h5></div></div></div>
+        </div>
+    </div>
+    <!-- Eliminado menú vertical duplicado -->
+        </div>
         <form action="{{ url_for('logout') }}" method="post">
-            <button class="btn logout" type="submit">Cerrar sesión</button>
+            <button class="btn btn-logout mt-3" type="submit">Cerrar sesión</button>
         </form>
     </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    // Foco automático al primer botón del menú
+    document.addEventListener('DOMContentLoaded', function() {
+        const cards = document.querySelectorAll('.card-menu');
+        if (cards.length > 0) {
+            cards[0].focus();
+        }
+        // Permitir navegación con flechas
+        cards.forEach((card, idx) => {
+            card.addEventListener('keydown', function(e) {
+                if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    if (idx < cards.length - 1) cards[idx+1].focus();
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    if (idx > 0) cards[idx-1].focus();
+                } else if (e.key === 'Enter' || e.key === ' ') {
+                    card.click();
+                }
+            });
+        });
+
+        // Mostrar submenús solo para botones que tienen submenú
+        const submenus = {
+            'btn-operaciones': 'submenu-operaciones',
+            'btn-pagos': 'submenu-pagos',
+            'btn-logistica': 'submenu-logistica',
+            'btn-administracion': 'submenu-administracion',
+            'btn-mantenimiento': 'submenu-mantenimiento'
+        };
+        // Ocultar todos los submenús al inicio
+        Object.values(submenus).forEach(id => {
+            const el = document.getElementById(id);
+            if(el) {
+                el.style.display = 'none';
+                el.style.visibility = 'hidden';
+            }
+        });
+        // Asignar eventos solo a los botones con submenú
+        Object.entries(submenus).forEach(([btnId, submenuId]) => {
+            const btn = document.getElementById(btnId);
+            const submenu = document.getElementById(submenuId);
+            if(btn && submenu) {
+                btn.addEventListener('click', function() {
+                    // Ocultar todos los submenús primero
+                    Object.values(submenus).forEach(id => {
+                        const el = document.getElementById(id);
+                        if(el) {
+                            el.style.display = 'none';
+                            el.style.visibility = 'hidden';
+                        }
+                    });
+                    // Mostrar el submenú correspondiente
+                    if(submenu.style.display === 'none') {
+                        submenu.style.display = 'flex';
+                        submenu.style.visibility = 'visible';
+                        const subBtns = submenu.querySelectorAll('.card-menu');
+                        if(subBtns.length > 0) subBtns[0].focus();
+                    } else {
+                        submenu.style.display = 'none';
+                        submenu.style.visibility = 'hidden';
+                    }
+                });
+            }
+        });
+
+        // Ocultar submenús al presionar Legal o Planta
+        const btnLegal = document.getElementById('btn-legal');
+        const btnPlanta = document.getElementById('btn-planta');
+        [btnLegal, btnPlanta].forEach(btn => {
+            if(btn) {
+                btn.addEventListener('click', function() {
+                    Object.values(submenus).forEach(id => {
+                        const el = document.getElementById(id);
+                        if(el) {
+                            el.style.display = 'none';
+                            el.style.visibility = 'hidden';
+                        }
+                    });
+                });
+            }
+        });
+    });
+    </script>
+    <script>
+    // Foco automático al primer botón del menú
+    document.addEventListener('DOMContentLoaded', function() {
+        const cards = document.querySelectorAll('.card-menu');
+        if (cards.length > 0) {
+            cards[0].focus();
+        }
+        // Permitir navegación con flechas
+        cards.forEach((card, idx) => {
+            card.addEventListener('keydown', function(e) {
+                if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    if (idx < cards.length - 1) cards[idx+1].focus();
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    if (idx > 0) cards[idx-1].focus();
+                } else if (e.key === 'Enter' || e.key === ' ') {
+                    card.click();
+                }
+            });
+        });
+    });
+    </script>
 </body>
 </html>

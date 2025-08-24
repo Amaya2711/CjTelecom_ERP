@@ -22,22 +22,28 @@ def validar_usuario(user, password):
     )
     with engine.connect() as conn:
         result = conn.execute(stmt).fetchone()
-        return result is not None
+        if result:
+            # Retornar el registro completo para obtener IDCARGO
+            return dict(result)
+        else:
+            return None
 
 def login():
     user = entry_user.get()
     password = entry_pass.get()
-    if validar_usuario(user, password):
+    user_data = validar_usuario(user, password)
+    if user_data:
         root.withdraw()
-        mostrar_menu_principal()
+        mostrar_menu_principal(user_data)
     else:
         entry_user.delete(0, tk.END)
         entry_pass.delete(0, tk.END)
         entry_user.focus_set()
         messagebox.showerror('Acceso', 'Usuario no Existe')
 
-    def mostrar_menu_principal():
-        menu = MenuPrincipal(root)
+def mostrar_menu_principal(user_data):
+    idcargo = user_data.get('IDCARGO', None)
+    menu = MenuPrincipal(root, idcargo)
 
 root = tk.Tk()
 root.title('Login')
