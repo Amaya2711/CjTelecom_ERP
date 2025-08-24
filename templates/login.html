@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+  <title>CJ Telecom</title>
+  <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(120deg, #1e3c72, #2a5298);
+      min-height: 100vh;
+      margin: 0;
+    }
+    .login-container {
+      width: 380px;
+      margin: 100px auto;
+      background: #fff;
+      padding: 40px 35px 30px 35px;
+      border-radius: 14px;
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+      border: 1px solid #e0e0e0;
+    }
+    .login-container h2 {
+      text-align: center;
+      color: #1e3c72;
+      margin-bottom: 30px;
+      font-size: 2rem;
+      letter-spacing: 1px;
+    }
+    .login-container input {
+      width: 100%;
+      padding: 12px 10px;
+      margin: 12px 0 18px 0;
+      border: 1px solid #bdbdbd;
+      border-radius: 6px;
+      font-size: 1rem;
+      background: #f7f9fa;
+      transition: border 0.2s;
+    }
+    .login-container input:focus {
+      border: 1.5px solid #1e3c72;
+      outline: none;
+    }
+    .login-container button {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(90deg, #1e3c72 60%, #2a5298 100%);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(30,60,114,0.08);
+      margin-top: 10px;
+      transition: background 0.2s;
+    }
+    .login-container button:hover {
+      background: linear-gradient(90deg, #2a5298 60%, #1e3c72 100%);
+    }
+    .alert {
+      color: #b00;
+      text-align: center;
+      background: #ffeaea;
+      border: 1px solid #ffb3b3;
+      border-radius: 4px;
+      padding: 8px 0;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div style="display:flex;align-items:center;justify-content:center;margin-bottom:18px;">
+      <img src="/static/Logo.PNG" alt="Logo CJ Telecom" style="width:60px;height:auto;margin-right:16px;">
+      <h2 style="margin:0;font-size:2rem;color:#1e3c72;">CJ Telecom</h2>
+    </div>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+        <form method="post">
+      <input list="usuarios" name="user" required placeholder="IDUSUARIO" style="width:100%;padding:12px 10px;margin:12px 0 18px 0;border:1px solid #bdbdbd;border-radius:6px;font-size:1rem;background:#f7f9fa;">
+      <datalist id="usuarios">
+        {% for usuario in usuarios %}
+          <option value="{{ usuario }}">
+        {% endfor %}
+      </datalist>
+            <input type="password" name="password" placeholder="CLAVE" required>
+            <button type="submit">Ingresar</button>
+        </form>
+    </div>
+</body>
+  <!-- No JS necesario para datalist -->
+</html>

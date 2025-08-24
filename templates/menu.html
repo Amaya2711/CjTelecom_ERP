@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Menú Principal ERP</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f4; }
+        .menu-container { width: 400px; margin: 60px auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px #ccc; }
+        .menu-container h2 { text-align: center; }
+        .menu-container .btn { width: 100%; padding: 12px; margin: 8px 0; background: #007bff; color: #fff; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; }
+        .menu-container .logout { background: #b00; }
+    </style>
+</head>
+<body>
+    <div class="menu-container">
+        <h2>Bienvenido, {{ user }}</h2>
+        <form>
+            <button class="btn" type="button" disabled>Operaciones</button>
+            <button class="btn" type="button" disabled>Pagos</button>
+            <button class="btn" type="button" disabled>Logística</button>
+            <button class="btn" type="button" disabled>Administración</button>
+            <button class="btn" type="button" disabled>Mantenimiento</button>
+            <button class="btn" type="button" disabled>Planta</button>
+            <button class="btn" type="button">Legal</button>
+        </form>
+        <form action="{{ url_for('logout') }}" method="post">
+            <button class="btn logout" type="submit">Cerrar sesión</button>
+        </form>
+    </div>
+</body>
+</html>
