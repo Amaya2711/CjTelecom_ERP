@@ -15,6 +15,9 @@ app.config['SQLALCHEMY_DATABASE_URI'] = (
     'driver=ODBC+Driver+17+for+SQL+Server&'
     'Persist Security Info=True&Pooling=False&MultipleActiveResultSets=False&Encrypt=no&TrustServerCertificate=no'
 )
+app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
+    'pool_pre_ping': True
+}
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 

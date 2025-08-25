@@ -1,6 +1,9 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="odoo-header d-flex align-items-center justify-content-center">
+<div class="odoo-header d-flex align-items-center justify-content-center position-relative" style="margin-bottom: 0; padding-bottom: 0; min-height: 48px;">
+    <a href="{{ url_for('menu_principal') }}" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%);">
+        <img src="{{ url_for('static', filename='Logo.PNG') }}" alt="Volver al menú" style="height: 36px; width: 36px; border-radius: 50%; box-shadow: 0 1px 4px #888; background: #fff; padding: 2px;" title="Volver al menú principal">
+    </a>
     <span class="brand">Control Documentario de Multas</span>
 </div>
 <div class="dashboard-container shadow" style="display: flex; min-height: 100vh; width: 100vw; max-width: 100vw; margin: 0; border-radius: 0; box-shadow: none; font-size: 0.92rem;">
@@ -62,13 +65,39 @@ body .dashboard-container, body .tab-content, body .odoo-header, body .footer-ba
     <!-- Contenido de pestañas -->
     <div class="tab-content flex-grow-1" id="multatabsContent">
         <div class="tab-content flex-grow-1" id="multatabsContent">
-            <div class="tab-pane fade show active" id="recepcion" role="tabpanel">
-                <form method="post">
+            <div class="tab-pane fade show active" id="recepcion" role="tabpanel" style="margin-top: 0;">
+                <form method="post" style="margin-top: 0;">
                     <div class="row mb-3">
                         <div class="col-md-3">
                             <label class="form-label">Entidad Emisora</label>
-                            <select class="form-select" id="entidadEmisora" name="codubigeo" style="width: 100%"></select>
+                            <select class="form-select" id="entidadEmisora" name="codubigeo" style="width: 100%">
+                                {% for nombre in entidades %}
+                                    <option value="{{ nombre[0] }}">{{ nombre[0] }}</option>
+                                {% endfor %}
+                            </select>
+                            <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+{% block scripts %}
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $(function() {
+            try {
+                $('#entidadEmisora').select2({
+                    placeholder: 'Seleccione o escriba para buscar...',
+                    allowClear: true,
+                    width: '100%'
+                });
+                console.log('Select2 inicializado correctamente en Entidad Emisora');
+            } catch (e) {
+                console.error('Error al inicializar Select2:', e);
+                $('#entidadEmisora').after('<div style="color:red">Error al cargar autocompletado. Verifique conexión a internet y recargue la página.</div>');
+            }
+        });
+    </script>
+{% endblock %}
                         </div>
+                    </div>
+                    <div class="row mb-3">
                         <div class="col-md-3">
                             <label class="form-label">Lugar de Demanda</label>
                             <select class="form-select" name="idlugar">
@@ -157,47 +186,42 @@ body .dashboard-container, body .tab-content, body .odoo-header, body .footer-ba
                     <!-- Botón 'Registrar Documento' eliminado -->
                 </form>
                 <!-- Grid de vMulta solo en Recepción -->
-                <div class="container-fluid px-4 mt-4">
+                <div class="container-fluid px-4 mt-2">
                     <div class="row">
                         <div class="col-12">
-                            <div class="table-responsive" style="max-height: 260px; overflow-y: auto; background: #fff; border-radius: 10px; box-shadow: 0 2px 8px 0 rgba(44,62,80,0.04);">
-                                <table class="table table-sm table-bordered align-middle mb-0">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th>Entidad Emisora</th>
-                                            <th>Lugar</th>
-                                            <th>Fec. Emisión</th>
-                                            <th>Fec. Recepción</th>
-                                            <th>Tipo Doc</th>
-                                            <th>Criticidad</th>
-                                            <th>Dirigido a</th>
-                                            <th>Cliente</th>
-                                            <th>Medio</th>
-                                            <th>Recibido por</th>
-                                            <th>Motivo</th>
-                                            <th>Observación</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {% for row in grid_data %}
-                                        <tr>
-                                            <td>{{ row.NombreUbigeo }}</td>
-                                            <td>{{ row.Lugar }}</td>
-                                            <td>{{ row.FecEmision }}</td>
-                                            <td>{{ row.FecRecepcion }}</td>
-                                            <td>{{ row.Tipo_Documento }}</td>
-                                            <td>{{ row.Criticidad }}</td>
-                                            <td>{{ row.Empleado }}</td>
-                                            <td>{{ row.Cliente }}</td>
-                                            <td>{{ row.Medio }}</td>
-                                            <td>{{ row.Recibido }}</td>
-                                            <td>{{ row.Motivo }}</td>
-                                            <td>{{ row.Observacion }}</td>
-                                        </tr>
-                                        {% endfor %}
-                                    </tbody>
-                                </table>
-                            </div>
+                                <!-- DevExtreme DataGrid integration -->
+                                <link rel="stylesheet" href="https://cdn3.devexpress.com/jslib/23.1.6/css/dx.light.css">
+                                <script src="https://cdn3.devexpress.com/jslib/23.1.6/js/jquery.min.js"></script>
+                                <script src="https://cdn3.devexpress.com/jslib/23.1.6/js/jszip.min.js"></script>
+                                <script src="https://cdn3.devexpress.com/jslib/23.1.6/js/dx.all.js"></script>
+                                <div id="gridContainer" style="margin-top: 20px;"></div>
+                                <script>
+                                    const gridData = {{ grid_data|tojson | safe }};
+                                    $(function() {
+                                        $("#gridContainer").dxDataGrid({
+                                            dataSource: gridData,
+                                            columns: Object.keys(gridData[0] || {}),
+                                            showBorders: true,
+                                            columnAutoWidth: true,
+                                            paging: { pageSize: 10 },
+                                            pager: {
+                                                showPageSizeSelector: true,
+                                                allowedPageSizes: [5, 10, 20],
+                                                showInfo: true
+                                            },
+                                            filterRow: { visible: true },
+                                            searchPanel: { visible: true },
+                                            editing: {
+                                                mode: "row",
+                                                allowUpdating: false,
+                                                allowDeleting: false,
+                                                allowAdding: false
+                                            },
+                                            selection: { mode: "single" },
+                                            height: 350
+                                        });
+                                    });
+                                </script>
                         </div>
                     </div>
                 </div>
