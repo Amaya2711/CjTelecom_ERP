@@ -1,40 +1,54 @@
+
 from flask import Flask, render_template, request, redirect, url_for, session, flash
-from sqlalchemy import create_engine, MetaData, Table, select
+
+from flask_login import LoginManager, UserMixin, login_user, logout_user, current_user
+from flask_sqlalchemy import SQLAlchemy
+from Presentacion.models import db, Usuario
+from Presentacion.fmrMulta import fmr_multa
+from Presentacion.api import bp_api
 
 app = Flask(__name__)
 app.secret_key = 'supersecretkey'
-
-# Cadena de conexión para SQL Server usando pyodbc
-db_url = (
+app.config['UPLOAD_FOLDER'] = 'uploads/legal_docs'
+app.config['SQLALCHEMY_DATABASE_URI'] = (
     'mssql+pyodbc://SA:AuT1iQS6Gxp9ysX@161.132.37.248/JC_Db?'
     'driver=ODBC+Driver+17+for+SQL+Server&'
     'Persist Security Info=True&Pooling=False&MultipleActiveResultSets=False&Encrypt=no&TrustServerCertificate=no'
 )
-engine = create_engine(db_url)
-metadata = MetaData()
-usuario_table = Table('USUARIO', metadata, autoload_with=engine)
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+
+# Inicializar SQLAlchemy con la app
+db.init_app(app)
+app.register_blueprint(fmr_multa)
+app.register_blueprint(bp_api)
+
+# Inicializar Flask-Login
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = 'login'
+
+# user_loader para Flask-Login
+@login_manager.user_loader
+def load_user(user_id):
+    return Usuario.query.get(user_id)
+
+
+
 
 @app.route('/', methods=['GET', 'POST'])
 def login():
-    usuarios = []
-    with engine.connect() as conn:
-        result = conn.execute(select(usuario_table.c.IdUsuario))
-        usuarios = [row[0] for row in result]
+    usuarios = [u.IdUsuario for u in Usuario.query.all()]
     if request.method == 'POST':
         user = request.form['user']
         password = request.form['password']
-        stmt = select(usuario_table).where(
-            usuario_table.c.IdUsuario == user,
-            usuario_table.c.Clave == password,
-            usuario_table.c.IdEstado == 1
-        )
-        with engine.connect() as conn:
-            result = conn.execute(stmt).fetchone()
-            if result:
-                session['user'] = user
-                return redirect(url_for('menu_principal'))
-            else:
-                flash('Usuario no Existe', 'danger')
+        usuario = Usuario.query.filter_by(IdUsuario=user, Clave=password, IdEstado=1).first()
+        if usuario:
+            login_user(usuario)
+            session['user'] = user
+            return redirect(url_for('menu_principal'))
+        else:
+            flash('Usuario no Existe', 'danger')
     return render_template('login.html', usuarios=usuarios)
 
 @app.route('/menu')
@@ -45,6 +59,7 @@ def menu_principal():
 
 @app.route('/logout')
 def logout():
+    logout_user()
     session.pop('user', None)
     return redirect(url_for('login'))
 

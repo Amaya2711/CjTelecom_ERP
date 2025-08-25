@@ -1,0 +1,265 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="odoo-header d-flex align-items-center justify-content-center">
+    <span class="brand">Control Documentario de Multas</span>
+</div>
+<div class="dashboard-container shadow" style="display: flex; min-height: 100vh; width: 100vw; max-width: 100vw; margin: 0; border-radius: 0; box-shadow: none; font-size: 0.92rem;">
+    <!-- Panel izquierdo: Botón de acción y menú lateral tipo Odoo -->
+    <div style="width: 220px; margin-right: 32px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; align-self: flex-start; margin-top: 0;">
+        <!-- Botón de acción con opciones -->
+        <div class="dropdown mb-4" style="width: 100%;">
+                <!-- Botón de acción eliminado -->
+        </div>
+        <!-- Menú lateral tipo árbol -->
+    <div class="odoo-sidebar" style="background: #f4f2fa; border-radius: 12px; padding: 12px 0 24px 0; box-shadow: 0 2px 8px 0 rgba(44,62,80,0.04); flex: 1 1 auto; min-width: 220px; max-width: 260px; margin-top: 0;">
+            <ul class="tree-menu list-unstyled ps-2" id="multatabs" role="tablist">
+                <li>
+                    <a class="tree-link nav-link active" id="recepcion-tab" data-bs-toggle="pill" data-bs-target="#recepcion" role="tab">Recepción</a>
+                </li>
+                <li>
+                    <a class="tree-link nav-link" id="asignacion-tab" data-bs-toggle="pill" data-bs-target="#asignacion" role="tab">Asignación</a>
+                </li>
+                <li>
+                    <a class="tree-link nav-link" id="registro-tab" data-bs-toggle="pill" data-bs-target="#registro" role="tab">Registro</a>
+                </li>
+                <li>
+                    <a class="tree-link nav-link" id="soporte-tab" data-bs-toggle="pill" data-bs-target="#soporte" role="tab">Soporte</a>
+                </li>
+                <li>
+                    <a class="tree-link nav-link" id="mantenimiento-tab" data-bs-toggle="pill" data-bs-target="#mantenimiento" role="tab">Mantenimiento</a>
+                </li>
+            </ul>
+        </div>
+<style>
+body .dashboard-container, body .tab-content, body .odoo-header, body .footer-bar, body .table, body label, body input, body select, body button {
+    font-size: 0.92rem !important;
+}
+/* El menú lateral mantiene su tamaño original */
+.tree-menu .tree-toggle {
+    font-weight: 600;
+    color: #2d3e50;
+    cursor: pointer;
+    margin-top: 12px;
+    display: block;
+}
+.tree-menu .tree-link {
+    color: #4b5876;
+    text-decoration: none;
+    padding-left: 8px;
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.98rem;
+}
+.tree-menu .tree-link:hover {
+    color: #1a2533;
+    text-decoration: underline;
+}
+.tree-menu ul {
+    margin-bottom: 0;
+}
+    </style>
+    </div>
+    <!-- Contenido de pestañas -->
+    <div class="tab-content flex-grow-1" id="multatabsContent">
+        <div class="tab-content flex-grow-1" id="multatabsContent">
+            <div class="tab-pane fade show active" id="recepcion" role="tabpanel">
+                <form method="post">
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Entidad Emisora</label>
+                            <select class="form-select" id="entidadEmisora" name="codubigeo" style="width: 100%"></select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Lugar de Demanda</label>
+                            <select class="form-select" name="idlugar">
+                                {% for id, lugar in lugares %}
+                                    <option value="{{ id }}">{{ lugar }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Fecha de Emisión</label>
+                            <input type="date" class="form-control" name="fecemision">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Fecha de Recepción</label>
+                            <input type="date" class="form-control" name="fecrecepcion">
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Tipo de Documento</label>
+                            <select class="form-select" name="idtipdoc">
+                                {% for id, tipo in tipos_doc %}
+                                    <option value="{{ id }}">{{ tipo }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Referencia</label>
+                            <input type="text" class="form-control" name="referencia">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Criticidad</label>
+                            <select class="form-select" name="idcriticidad">
+                                {% for id, crit in criticidades %}
+                                    <option value="{{ id }}">{{ crit }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Dirigido a</label>
+                            <select class="form-select" name="iddirigido">
+                                {% for id, emp in dirigidos %}
+                                    <option value="{{ id }}">{{ emp }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Cliente</label>
+                            <select class="form-select" name="idcliente">
+                                {% for id, cli in clientes %}
+                                    <option value="{{ id }}">{{ cli }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Medio</label>
+                            <select class="form-select" name="idmedio">
+                                {% for id, medio in medios %}
+                                    <option value="{{ id }}">{{ medio }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Motivo de la Multa</label>
+                            <input type="text" class="form-control" name="motivo">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Recibido por</label>
+                            <select class="form-select" name="idrecibido">
+                                {% for id, rec in recibidos %}
+                                    <option value="{{ id }}">{{ rec }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label class="form-label">Observación</label>
+                            <input type="text" class="form-control" name="observacion">
+                        </div>
+                    </div>
+                    <!-- Botón 'Registrar Documento' eliminado -->
+                </form>
+                <!-- Grid de vMulta solo en Recepción -->
+                <div class="container-fluid px-4 mt-4">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="table-responsive" style="max-height: 260px; overflow-y: auto; background: #fff; border-radius: 10px; box-shadow: 0 2px 8px 0 rgba(44,62,80,0.04);">
+                                <table class="table table-sm table-bordered align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Entidad Emisora</th>
+                                            <th>Lugar</th>
+                                            <th>Fec. Emisión</th>
+                                            <th>Fec. Recepción</th>
+                                            <th>Tipo Doc</th>
+                                            <th>Criticidad</th>
+                                            <th>Dirigido a</th>
+                                            <th>Cliente</th>
+                                            <th>Medio</th>
+                                            <th>Recibido por</th>
+                                            <th>Motivo</th>
+                                            <th>Observación</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for row in grid_data %}
+                                        <tr>
+                                            <td>{{ row.NombreUbigeo }}</td>
+                                            <td>{{ row.Lugar }}</td>
+                                            <td>{{ row.FecEmision }}</td>
+                                            <td>{{ row.FecRecepcion }}</td>
+                                            <td>{{ row.Tipo_Documento }}</td>
+                                            <td>{{ row.Criticidad }}</td>
+                                            <td>{{ row.Empleado }}</td>
+                                            <td>{{ row.Cliente }}</td>
+                                            <td>{{ row.Medio }}</td>
+                                            <td>{{ row.Recibido }}</td>
+                                            <td>{{ row.Motivo }}</td>
+                                            <td>{{ row.Observacion }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="asignacion" role="tabpanel">
+            </div>
+            <div class="tab-pane fade" id="registro" role="tabpanel">
+            </div>
+            <div class="tab-pane fade" id="soporte" role="tabpanel">
+            </div>
+            <div class="tab-pane fade" id="mantenimiento" role="tabpanel">
+            </div>
+        </div>
+                </div>
+                <!-- Campo duplicado 'Recibido por' eliminado -->
+                <!-- Campo duplicado 'Observación' eliminado -->
+                <!-- Botón 'Registrar Documento' eliminado -->
+            </form>
+        </div>
+        <div class="tab-pane fade" id="asignacion" role="tabpanel">
+            <p>Segmento de Asignación (en desarrollo)</p>
+        </div>
+        <div class="tab-pane fade" id="registro" role="tabpanel">
+            <p>Segmento de Registro (en desarrollo)</p>
+        </div>
+        <div class="tab-pane fade" id="reporte" role="tabpanel">
+            <p>Segmento de Reporte (en desarrollo)</p>
+        </div>
+        <div class="tab-pane fade" id="mantenimiento" role="tabpanel">
+            <p>Segmento de Mantenimiento (en desarrollo)</p>
+        </div>
+    </div>
+</div>
+<style>
+    .odoo-sidebar .nav-link {
+        color: #875a7b;
+        font-weight: 500;
+        border-radius: 8px;
+        margin-bottom: 6px;
+        transition: background 0.2s, color 0.2s;
+    }
+    .odoo-sidebar .nav-link.active, .odoo-sidebar .nav-link:focus {
+        background: #e9e4fa;
+        color: #6c3fa7;
+        outline: none;
+    }
+    .dropdown-menu { min-width: 100% !important; }
+</style>
+<script>
+function setAccion(accion) {
+    document.getElementById('accionDropdown').innerText = accion;
+    document.getElementById('accionSeleccionada').value = accion;
+}
+</script>
+<footer class="footer-bar d-flex align-items-center justify-content-between px-4" style="position:fixed; left:0; bottom:0; width:100vw; height:56px; background:#f4f2fa; border-top:1px solid #e0e0e0; z-index:100; font-size:1rem; color:#2d3e50;">
+    <div>
+        Usuario activo: <strong>{{ current_user.IdUsuario if current_user.is_authenticated else 'Invitado' }}</strong>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-success btn-sm">INSERTAR</button>
+        <button type="button" class="btn btn-warning btn-sm">MODIFICAR</button>
+        <button type="button" class="btn btn-danger btn-sm">ELIMINAR</button>
+    </div>
+</footer>
+{% endblock %}

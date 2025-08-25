@@ -113,7 +113,7 @@
 <body>
     <header class="odoo-header d-flex align-items-center justify-content-center">
         <img src="{{ url_for('static', filename='Logo.PNG') }}" alt="Logo" class="logo">
-        <span class="brand">CJTelecom ERP</span>
+    <span class="brand">ERP</span>
     </header>
     <div class="dashboard-container shadow">
         <div class="menu-header">
@@ -175,13 +175,15 @@
                 </div>
             </div>
             <div class="col d-flex justify-content-center">
-                <div class="card card-menu" tabindex="0" id="btn-legal">
-                    <i class="bi bi-journal-text card-img-top"></i>
-                    <div class="card-body">
-                        <h5 class="card-title">Legal</h5>
-                        <p class="card-text">Gestión de documentos y procesos legales.</p>
+                <a href="{{ url_for('fmr_multa.multa_dashboard') }}" style="text-decoration:none;">
+                    <div class="card card-menu" tabindex="0" id="btn-legal">
+                        <i class="bi bi-journal-text card-img-top"></i>
+                        <div class="card-body">
+                            <h5 class="card-title">Legal</h5>
+                            <p class="card-text">Gestión de documentos y procesos legales.</p>
+                        </div>
                     </div>
-                </div>
+                </a>
             </div>
         </div>
     <!-- Submenús para cada botón principal, ocupando todo el ancho -->
@@ -271,7 +273,7 @@
             const btn = document.getElementById(btnId);
             const submenu = document.getElementById(submenuId);
             if(btn && submenu) {
-                btn.addEventListener('click', function() {
+                btn.addEventListener('click', function(e) {
                     // Ocultar todos los submenús primero
                     Object.values(submenus).forEach(id => {
                         const el = document.getElementById(id);
@@ -284,15 +286,33 @@
                     if(submenu.style.display === 'none') {
                         submenu.style.display = 'flex';
                         submenu.style.visibility = 'visible';
-                        const subBtns = submenu.querySelectorAll('.card-menu');
-                        if(subBtns.length > 0) subBtns[0].focus();
+                        // Mantener el foco en el botón principal
+                        btn.focus();
+                        // Opcional: puedes resaltar el botón principal con una clase
+                        cards.forEach(card => card.classList.remove('active-main'));
+                        btn.classList.add('active-main');
                     } else {
                         submenu.style.display = 'none';
                         submenu.style.visibility = 'hidden';
+                        btn.classList.remove('active-main');
                     }
                 });
             }
         });
+
+        // Quitar la clase de foco cuando se selecciona otro botón principal
+        cards.forEach(card => {
+            card.addEventListener('click', function() {
+                if (!Object.keys(submenus).includes(card.id)) {
+                    cards.forEach(c => c.classList.remove('active-main'));
+                }
+            });
+        });
+
+        // Opcional: estilo visual para el foco del botón principal
+        const style = document.createElement('style');
+        style.innerHTML = `.active-main { outline: 3px solid #a084ee !important; background: #e9e4fa !important; }`;
+        document.head.appendChild(style);
 
         // Ocultar submenús al presionar Legal o Planta
         const btnLegal = document.getElementById('btn-legal');
