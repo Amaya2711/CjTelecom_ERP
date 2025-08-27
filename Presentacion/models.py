@@ -1,4 +1,23 @@
 
+
+
+
+from flask_sqlalchemy import SQLAlchemy
+from flask_login import UserMixin
+db = SQLAlchemy()
+
+# Modelo para la tabla Ubigeo
+class Ubigeo(db.Model):
+    __tablename__ = 'ubigeo'
+    CodUbigeo = db.Column(db.String(6), primary_key=True)
+    NombreUbigeo = db.Column(db.String(200))
+
+# Modelo para la vista vErp_Ubigeo (solo lectura)
+class vErp_Ubigeo(db.Model):
+    __tablename__ = 'vErp_Ubigeo'
+    CodUbigeo = db.Column(db.String(6), primary_key=True)
+    NombreUbigeo = db.Column(db.String(200))
+
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
 db = SQLAlchemy()
@@ -64,6 +83,14 @@ class Usuario(UserMixin, db.Model):
 
     def get_id(self):
         return self.IdUsuario
+
+
+
+# Modelo para la vista vErp_LugarLegal (solo lectura)
+class vErp_LugarLegal(db.Model):
+    __tablename__ = 'vErp_LugarLegal'
+    IdLugar = db.Column(db.Integer, primary_key=True)
+    Lugar = db.Column(db.String(100))
 
 
 

@@ -1,15 +1,18 @@
+
+from flask import Blueprint, render_template, request, redirect, url_for, flash
+from sqlalchemy import text
+from flask_login import login_required, current_user
+from .models import db, vMulta, vErp_Ubigeo
+
+fmr_multa = Blueprint('fmr_multa', __name__)
+
 @fmr_multa.route('/autocomplete_ubigeo')
 @login_required
 def autocomplete_ubigeo():
     term = request.args.get('term', '', type=str)
-    results = db.session.query(vMulta.NombreUbigeo).filter(vMulta.NombreUbigeo.ilike(f"%{term}%")).distinct().limit(20).all()
-    data = [{"id": nombre[0], "text": nombre[0]} for nombre in results]
+    results = db.session.query(vErp_Ubigeo.CodUbigeo, vErp_Ubigeo.NombreUbigeo).filter(vErp_Ubigeo.NombreUbigeo.ilike(f"%{term}%")).order_by(vErp_Ubigeo.NombreUbigeo).limit(20).all()
+    data = [{"id": cod, "text": nombre} for cod, nombre in results]
     return {"results": data}
-from flask import Blueprint, render_template, request, redirect, url_for, flash
-from flask_login import login_required, current_user
-from .models import db, vMulta
-
-fmr_multa = Blueprint('fmr_multa', __name__)
 
 @fmr_multa.route('/multa', methods=['GET', 'POST'])
 @login_required
@@ -27,8 +30,12 @@ def multa_dashboard():
     grid_data = [dict(row._mapping) for row in grid_query]
     print(f"[DEBUG] grid_data: {grid_data}")
     # Cargar combos usando vMulta
-    entidades = db.session.query(vMulta.NombreUbigeo).distinct().all()
-    lugares = db.session.query(vMulta.IdLugar, vMulta.Lugar).distinct().all()
+    entidades = []  # No pasar datos estáticos, solo AJAX
+    # LUGARES: Usar tabla constante (Correlativo as idlugar, ValorIni as Lugar_Legal) donde campo='lugar_legal'
+    lugares_query = db.session.execute(
+        text("SELECT Correlativo as idlugar, ValorIni as Lugar_Legal FROM constante WHERE campo='lugar_legal'")
+    ).fetchall()
+    lugares = [(row.idlugar, row.Lugar_Legal) for row in lugares_query]
     tipos_doc = db.session.query(vMulta.IdTipDoc, vMulta.Tipo_Documento).distinct().all()
     criticidades = db.session.query(vMulta.IdCriticidad, vMulta.Criticidad).distinct().all()
     dirigidos = db.session.query(vMulta.IdDirigido, vMulta.Empleado).distinct().all()

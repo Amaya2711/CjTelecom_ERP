@@ -70,24 +70,47 @@ body .dashboard-container, body .tab-content, body .odoo-header, body .footer-ba
                     <div class="row mb-3">
                         <div class="col-md-3">
                             <label class="form-label">Entidad Emisora</label>
-                            <select class="form-select" id="entidadEmisora" name="codubigeo" style="width: 100%">
-                                {% for nombre in entidades %}
-                                    <option value="{{ nombre[0] }}">{{ nombre[0] }}</option>
-                                {% endfor %}
-                            </select>
+                            <select class="form-select" id="entidadEmisora" name="codubigeo" style="width: 100%"></select>
                             <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 {% block scripts %}
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script>
         $(function() {
+            // Limpiar cualquier opción previa (residuos de la vista)
+            $('#entidadEmisora').empty();
             try {
                 $('#entidadEmisora').select2({
                     placeholder: 'Seleccione o escriba para buscar...',
                     allowClear: true,
-                    width: '100%'
+                    width: '100%',
+                    ajax: {
+                        url: '/autocomplete_ubigeo',
+                        dataType: 'json',
+                        delay: 250,
+                        data: function (params) {
+                            return {
+                                term: params.term
+                            };
+                        },
+                        processResults: function (data) {
+                            if (!data.results || data.results.length === 0) {
+                                return { results: [{ id: '', text: 'No se encontraron resultados', disabled: true }] };
+                            }
+                            return {
+                                results: data.results
+                            };
+                        },
+                        cache: true
+                    },
+                    minimumInputLength: 1,
+                    language: {
+                        noResults: function() {
+                            return 'No se encontraron resultados';
+                        }
+                    }
                 });
-                console.log('Select2 inicializado correctamente en Entidad Emisora');
+                console.log('Select2 AJAX inicializado correctamente en Entidad Emisora');
             } catch (e) {
                 console.error('Error al inicializar Select2:', e);
                 $('#entidadEmisora').after('<div style="color:red">Error al cargar autocompletado. Verifique conexión a internet y recargue la página.</div>');
@@ -195,9 +218,10 @@ body .dashboard-container, body .tab-content, body .odoo-header, body .footer-ba
                                 <script src="https://cdn3.devexpress.com/jslib/23.1.6/js/jszip.min.js"></script>
                                 <script src="https://cdn3.devexpress.com/jslib/23.1.6/js/dx.all.js"></script>
                                 <div id="gridContainer" style="margin-top: 20px;"></div>
-                                <script>
-                                    const gridData = {{ grid_data|tojson | safe }};
-                                    $(function() {
+<script>
+// Jinja2 inyecta grid_data como un arreglo JS
+var gridData = {{ grid_data|tojson|safe }};
+$(function() {
                                         $("#gridContainer").dxDataGrid({
                                             dataSource: gridData,
                                             columns: Object.keys(gridData[0] || {}),
